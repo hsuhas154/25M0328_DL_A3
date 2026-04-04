@@ -138,6 +138,14 @@ The nDSM data is provided courtesy of Markus Gerke.
 
 ---
 
+## Model Checkpoints
+
+* The best saved weights of each model implemented in the project is given in this particular Google Drive link: https://drive.google.com/drive/u/1/folders/1TW4dA5I6Fwauwxjl7rtTpMCST-qJ9Rm3.
+
+* Download the entire `checkpoints` folder from the above link and then copy paste the entire folder in the project root directory `beyond-rgb`.
+
+---
+
 ## Quick Start
 
 ```bash
