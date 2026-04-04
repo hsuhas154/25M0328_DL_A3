@@ -1,0 +1,39 @@
+{
+  "model": "fusenet",
+  "config": {
+    "optimizer": "SGD",
+    "base_lr": 0.01,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "batch_size": 10,
+    "lr_milestones": [
+      5,
+      10,
+      15
+    ],
+    "lr_gamma": 0.1,
+    "num_epochs": 20,
+    "pretrained_lr_factor": 0.5
+  },
+  "train_tiles": [
+    1,
+    3,
+    5,
+    7,
+    13,
+    17,
+    21,
+    23,
+    26,
+    32,
+    34,
+    37
+  ],
+  "val_tiles": [
+    11,
+    15,
+    28,
+    30
+  ],
+  "device": "cuda"
+}

@@ -1,0 +1,4 @@
+Model,Overall Accuracy,Average F1,Impervious surfaces,Buildings,Low vegetation,Trees,Cars,Clutter
+SegNet (IRRG),88.9,73.7,90.4,95.2,79.7,88.8,88.1,0.0
+SegNet Multi-scale,86.4,67.4,87.3,93.5,77.8,87.3,58.5,0.0
+FuseNet,89.5,74.0,91.1,95.3,80.7,89.2,87.4,0.0

@@ -1,0 +1,485 @@
+(ultimate_dl) suhas@LAPTOP-963EI3V4:~/25M0328_DL_A3/beyond-rgb$ python train.py --model segnet --epochs 20
+Device: cuda
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU
+VRAM: 8.5 GB
+
+Model: segnet
+Config: {
+  "optimizer": "SGD",
+  "base_lr": 0.01,
+  "momentum": 0.9,
+  "weight_decay": 0.0005,
+  "batch_size": 10,
+  "lr_milestones": [
+    5,
+    10,
+    15
+  ],
+  "lr_gamma": 0.1,
+  "num_epochs": 20,
+  "pretrained_lr_factor": 0.5
+}
+
+--- Loading data ---
+Loading 12 tiles into memory...
+  Tile 1: 2569x1919, composite=yes, gt=yes
+  Tile 3: 3007x2006, composite=yes, gt=yes
+  Tile 5: 2557x1887, composite=yes, gt=yes
+  Tile 7: 2557x1887, composite=yes, gt=yes
+  Tile 13: 2558x2818, composite=yes, gt=yes
+  Tile 17: 1281x2336, composite=yes, gt=yes
+  Tile 21: 2546x1903, composite=yes, gt=yes
+  Tile 23: 2546x1903, composite=yes, gt=yes
+  Tile 26: 1783x2995, composite=yes, gt=yes
+  Tile 32: 2555x1980, composite=yes, gt=yes
+  Tile 34: 2555x1388, composite=yes, gt=yes
+  Tile 37: 1995x1996, composite=yes, gt=yes
+Total patches: 51153 (patch_size=128, stride=32)
+Loading 4 tiles into memory...
+  Tile 11: 2566x1893, composite=yes, gt=yes
+  Tile 15: 2565x1919, composite=yes, gt=yes
+  Tile 28: 2567x1917, composite=yes, gt=yes
+  Tile 30: 2563x1934, composite=yes, gt=yes
+Total patches: 68544 (patch_size=128, stride=16)
+Train: 51153 patches, 5115 batches
+Val:   68544 patches, 6855 batches
+
+--- Building model ---
+Total parameters: 29,446,470
+
+--- Training for 20 epochs ---
+Epoch 1/20 (279s) | LR=0.010000 | Train: loss=0.6205, acc=75.1% | Val: loss=0.5094, acc=79.7%, F1=61.3%                                                         
+    Impervious surfaces: F1=81.0%
+    Buildings: F1=86.8%
+    Low vegetation: F1=71.2%
+    Trees: F1=83.5%
+    Cars: F1=45.2%
+    Clutter: F1=0.0%
+  → Saved best model (F1=61.3%)
+Epoch 2/20 (279s) | LR=0.010000 | Train: loss=0.3693, acc=84.7% | Val: loss=0.4164, acc=82.7%, F1=65.6%                                                         
+  → Saved best model (F1=65.6%)
+Epoch 3/20 (279s) | LR=0.010000 | Train: loss=0.3241, acc=86.5% | Val: loss=0.4320, acc=83.1%, F1=66.0%                                                         
+  → Saved best model (F1=66.0%)
+Epoch 4/20 (279s) | LR=0.010000 | Train: loss=0.3039, acc=87.3% | Val: loss=0.4077, acc=84.3%, F1=67.8%                                                         
+  → Saved best model (F1=67.8%)
+Epoch 5/20 (279s) | LR=0.001000 | Train: loss=0.2916, acc=87.8% | Val: loss=0.4637, acc=81.9%, F1=66.4%                                                         
+    Impervious surfaces: F1=84.9%
+    Buildings: F1=90.2%
+    Low vegetation: F1=73.3%
+    Trees: F1=80.4%
+    Cars: F1=69.5%
+    Clutter: F1=0.0%
+Epoch 6/20 (280s) | LR=0.001000 | Train: loss=0.2304, acc=90.1% | Val: loss=0.4065, acc=84.6%, F1=68.6%                                                         
+  → Saved best model (F1=68.6%)
+Epoch 7/20 (279s) | LR=0.001000 | Train: loss=0.2110, acc=90.9% | Val: loss=0.4156, acc=84.9%, F1=69.2%                                                         
+  → Saved best model (F1=69.2%)
+Epoch 8/20 (279s) | LR=0.001000 | Train: loss=0.2004, acc=91.3% | Val: loss=0.4135, acc=85.0%, F1=69.0%                                                         
+Epoch 9/20 (279s) | LR=0.001000 | Train: loss=0.1935, acc=91.6% | Val: loss=0.4318, acc=84.6%, F1=68.8%                                                         
+Epoch 10/20 (279s) | LR=0.000100 | Train: loss=0.1866, acc=91.8% | Val: loss=0.4389, acc=84.7%, F1=68.9%                                                        
+    Impervious surfaces: F1=86.9%
+    Buildings: F1=92.4%
+    Low vegetation: F1=74.2%
+    Trees: F1=84.8%
+    Cars: F1=75.0%
+    Clutter: F1=0.0%
+Epoch 11/20 (279s) | LR=0.000100 | Train: loss=0.1799, acc=92.1% | Val: loss=0.4313, acc=84.8%, F1=69.1%                                                        
+Epoch 12/20 (279s) | LR=0.000100 | Train: loss=0.1788, acc=92.1% | Val: loss=0.4377, acc=84.7%, F1=69.0%                                                        
+Epoch 13/20 (279s) | LR=0.000100 | Train: loss=0.1776, acc=92.2% | Val: loss=0.4386, acc=84.8%, F1=69.0%                                                        
+Epoch 14/20 (279s) | LR=0.000100 | Train: loss=0.1766, acc=92.2% | Val: loss=0.4359, acc=84.8%, F1=69.3%                                                        
+  → Saved best model (F1=69.3%)
+Epoch 15/20 (279s) | LR=0.000010 | Train: loss=0.1759, acc=92.3% | Val: loss=0.4427, acc=84.8%, F1=69.2%                                                        
+    Impervious surfaces: F1=87.0%
+    Buildings: F1=92.5%
+    Low vegetation: F1=74.4%
+    Trees: F1=84.8%
+    Cars: F1=76.1%
+    Clutter: F1=0.0%
+Epoch 16/20 (279s) | LR=0.000010 | Train: loss=0.1754, acc=92.3% | Val: loss=0.4469, acc=84.7%, F1=69.1%                                                        
+Epoch 17/20 (279s) | LR=0.000010 | Train: loss=0.1754, acc=92.3% | Val: loss=0.4354, acc=84.8%, F1=69.2%                                                        
+Epoch 18/20 (279s) | LR=0.000010 | Train: loss=0.1750, acc=92.3% | Val: loss=0.4400, acc=84.8%, F1=69.2%                                                        
+Epoch 19/20 (280s) | LR=0.000010 | Train: loss=0.1753, acc=92.3% | Val: loss=0.4439, acc=84.9%, F1=69.2%                                                        
+Epoch 20/20 (280s) | LR=0.000010 | Train: loss=0.1750, acc=92.3% | Val: loss=0.4467, acc=84.9%, F1=69.3%                                                        
+    Impervious surfaces: F1=87.1%
+    Buildings: F1=92.5%
+    Low vegetation: F1=74.7%
+    Trees: F1=85.0%
+    Cars: F1=76.6%
+    Clutter: F1=0.1%
+  → Saved best model (F1=69.3%)
+
+============================================================
+Training complete!
+Best val F1: 69.3% at epoch 20
+Checkpoint: /home/suhas/25M0328_DL_A3/beyond-rgb/checkpoints/segnet_best.pth
+Logs: /home/suhas/25M0328_DL_A3/beyond-rgb/logs/segnet
+History: /home/suhas/25M0328_DL_A3/beyond-rgb/logs/segnet/history.json
+============================================================
+(ultimate_dl) suhas@LAPTOP-963EI3V4:~/25M0328_DL_A3/beyond-rgb$ python train.py --model segnet_ms --epochs 20
+Device: cuda
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU
+VRAM: 8.5 GB
+
+Model: segnet_ms
+Config: {
+  "optimizer": "SGD",
+  "base_lr": 0.01,
+  "momentum": 0.9,
+  "weight_decay": 0.0005,
+  "batch_size": 10,
+  "lr_milestones": [
+    5,
+    10,
+    15
+  ],
+  "lr_gamma": 0.1,
+  "num_epochs": 20,
+  "pretrained_lr_factor": 0.5
+}
+
+--- Loading data ---
+Loading 12 tiles into memory...
+  Tile 1: 2569x1919, composite=yes, gt=yes
+  Tile 3: 3007x2006, composite=yes, gt=yes
+  Tile 5: 2557x1887, composite=yes, gt=yes
+  Tile 7: 2557x1887, composite=yes, gt=yes
+  Tile 13: 2558x2818, composite=yes, gt=yes
+  Tile 17: 1281x2336, composite=yes, gt=yes
+  Tile 21: 2546x1903, composite=yes, gt=yes
+  Tile 23: 2546x1903, composite=yes, gt=yes
+  Tile 26: 1783x2995, composite=yes, gt=yes
+  Tile 32: 2555x1980, composite=yes, gt=yes
+  Tile 34: 2555x1388, composite=yes, gt=yes
+  Tile 37: 1995x1996, composite=yes, gt=yes
+Total patches: 51153 (patch_size=128, stride=32)
+Loading 4 tiles into memory...
+  Tile 11: 2566x1893, composite=yes, gt=yes
+  Tile 15: 2565x1919, composite=yes, gt=yes
+  Tile 28: 2567x1917, composite=yes, gt=yes
+  Tile 30: 2563x1934, composite=yes, gt=yes
+Total patches: 68544 (patch_size=128, stride=16)
+Train: 51153 patches, 5115 batches
+Val:   68544 patches, 6855 batches
+
+--- Building model ---
+Total parameters: 29,449,176
+
+--- Training for 20 epochs ---
+Epoch 1/20 (303s) | LR=0.010000 | Train: loss=4.9336, acc=49.4% | Val: loss=3.4699, acc=66.5%, F1=48.2%                                                         
+    Impervious surfaces: F1=70.5%
+    Buildings: F1=73.8%
+    Low vegetation: F1=46.4%
+    Trees: F1=75.1%
+    Cars: F1=23.2%
+    Clutter: F1=0.0%
+  → Saved best model (F1=48.2%)
+Epoch 2/20 (301s) | LR=0.010000 | Train: loss=3.4568, acc=65.3% | Val: loss=2.8841, acc=70.1%, F1=51.0%                                                         
+  → Saved best model (F1=51.0%)
+Epoch 3/20 (302s) | LR=0.010000 | Train: loss=2.8104, acc=72.0% | Val: loss=2.5319, acc=76.9%, F1=59.0%                                                         
+  → Saved best model (F1=59.0%)
+Epoch 4/20 (302s) | LR=0.010000 | Train: loss=2.4756, acc=75.7% | Val: loss=2.6349, acc=74.2%, F1=54.7%                                                         
+Epoch 5/20 (302s) | LR=0.001000 | Train: loss=2.3056, acc=77.3% | Val: loss=2.6192, acc=73.0%, F1=53.9%                                                         
+    Impervious surfaces: F1=76.7%
+    Buildings: F1=80.8%
+    Low vegetation: F1=61.8%
+    Trees: F1=79.6%
+    Cars: F1=24.4%
+    Clutter: F1=0.0%
+Epoch 6/20 (302s) | LR=0.001000 | Train: loss=1.8594, acc=81.9% | Val: loss=1.9750, acc=80.3%, F1=61.2%                                                         
+  → Saved best model (F1=61.2%)
+Epoch 7/20 (302s) | LR=0.001000 | Train: loss=1.7533, acc=82.8% | Val: loss=1.9318, acc=80.5%, F1=61.5%                                                         
+  → Saved best model (F1=61.5%)
+Epoch 8/20 (302s) | LR=0.001000 | Train: loss=1.6823, acc=83.3% | Val: loss=2.0063, acc=80.5%, F1=62.2%                                                         
+  → Saved best model (F1=62.2%)
+Epoch 9/20 (301s) | LR=0.001000 | Train: loss=1.6322, acc=83.7% | Val: loss=1.9350, acc=80.9%, F1=62.0%                                                         
+Epoch 10/20 (302s) | LR=0.000100 | Train: loss=1.5899, acc=84.1% | Val: loss=1.8871, acc=81.3%, F1=62.3%                                                        
+    Impervious surfaces: F1=82.4%
+    Buildings: F1=90.6%
+    Low vegetation: F1=71.9%
+    Trees: F1=83.2%
+    Cars: F1=45.5%
+    Clutter: F1=0.0%
+  → Saved best model (F1=62.3%)
+Epoch 11/20 (302s) | LR=0.000100 | Train: loss=1.5048, acc=84.9% | Val: loss=1.8871, acc=81.6%, F1=63.1%                                                        
+  → Saved best model (F1=63.1%)
+Epoch 12/20 (302s) | LR=0.000100 | Train: loss=1.4796, acc=85.1% | Val: loss=1.8894, acc=81.7%, F1=63.7%                                                        
+  → Saved best model (F1=63.7%)
+Epoch 13/20 (302s) | LR=0.000100 | Train: loss=1.4674, acc=85.2% | Val: loss=1.8771, acc=81.7%, F1=63.7%                                                        
+  → Saved best model (F1=63.7%)
+Epoch 14/20 (302s) | LR=0.000100 | Train: loss=1.4579, acc=85.3% | Val: loss=1.8620, acc=81.6%, F1=63.2%                                                        
+Epoch 15/20 (303s) | LR=0.000010 | Train: loss=1.4434, acc=85.4% | Val: loss=1.8639, acc=81.6%, F1=63.1%                                                        
+    Impervious surfaces: F1=82.7%
+    Buildings: F1=90.6%
+    Low vegetation: F1=73.2%
+    Trees: F1=83.1%
+    Cars: F1=48.9%
+    Clutter: F1=0.2%
+Epoch 16/20 (302s) | LR=0.000010 | Train: loss=1.4361, acc=85.5% | Val: loss=1.8793, acc=81.9%, F1=63.6%                                                        
+Epoch 17/20 (302s) | LR=0.000010 | Train: loss=1.4307, acc=85.5% | Val: loss=1.8497, acc=81.9%, F1=63.5%                                                        
+Epoch 18/20 (302s) | LR=0.000010 | Train: loss=1.4283, acc=85.5% | Val: loss=1.8577, acc=82.0%, F1=64.0%                                                        
+  → Saved best model (F1=64.0%)
+Epoch 19/20 (303s) | LR=0.000010 | Train: loss=1.4235, acc=85.6% | Val: loss=1.8366, acc=82.2%, F1=64.0%                                                        
+Epoch 20/20 (302s) | LR=0.000010 | Train: loss=1.4257, acc=85.6% | Val: loss=1.8537, acc=81.9%, F1=63.6%                                                        
+    Impervious surfaces: F1=83.3%
+    Buildings: F1=90.6%
+    Low vegetation: F1=73.0%
+    Trees: F1=83.3%
+    Cars: F1=51.1%
+    Clutter: F1=0.2%
+
+============================================================
+Training complete!
+Best val F1: 64.0% at epoch 18
+Checkpoint: /home/suhas/25M0328_DL_A3/beyond-rgb/checkpoints/segnet_ms_best.pth
+Logs: /home/suhas/25M0328_DL_A3/beyond-rgb/logs/segnet_ms
+History: /home/suhas/25M0328_DL_A3/beyond-rgb/logs/segnet_ms/history.json
+============================================================
+(ultimate_dl) suhas@LAPTOP-963EI3V4:~/25M0328_DL_A3/beyond-rgb$ python train.py --model fusenet --epochs 20
+Device: cuda
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU
+VRAM: 8.5 GB
+
+Model: fusenet
+Config: {
+  "optimizer": "SGD",
+  "base_lr": 0.01,
+  "momentum": 0.9,
+  "weight_decay": 0.0005,
+  "batch_size": 10,
+  "lr_milestones": [
+    5,
+    10,
+    15
+  ],
+  "lr_gamma": 0.1,
+  "num_epochs": 20,
+  "pretrained_lr_factor": 0.5
+}
+
+--- Loading data ---
+Loading 12 tiles into memory...
+  Tile 1: 2569x1919, composite=yes, gt=yes
+  Tile 3: 3007x2006, composite=yes, gt=yes
+  Tile 5: 2557x1887, composite=yes, gt=yes
+  Tile 7: 2557x1887, composite=yes, gt=yes
+  Tile 13: 2558x2818, composite=yes, gt=yes
+  Tile 17: 1281x2336, composite=yes, gt=yes
+  Tile 21: 2546x1903, composite=yes, gt=yes
+  Tile 23: 2546x1903, composite=yes, gt=yes
+  Tile 26: 1783x2995, composite=yes, gt=yes
+  Tile 32: 2555x1980, composite=yes, gt=yes
+  Tile 34: 2555x1388, composite=yes, gt=yes
+  Tile 37: 1995x1996, composite=yes, gt=yes
+Total patches: 51153 (patch_size=128, stride=32)
+Loading 4 tiles into memory...
+  Tile 11: 2566x1893, composite=yes, gt=yes
+  Tile 15: 2565x1919, composite=yes, gt=yes
+  Tile 28: 2567x1917, composite=yes, gt=yes
+  Tile 30: 2563x1934, composite=yes, gt=yes
+Total patches: 68544 (patch_size=128, stride=16)
+Train: 51153 patches, 5115 batches
+Val:   68544 patches, 6855 batches
+
+--- Building model ---
+Total parameters: 44,169,606
+
+--- Training for 20 epochs ---
+Epoch 1/20 (385s) | LR=0.010000 | Train: loss=0.6566, acc=74.1% | Val: loss=0.4249, acc=83.4%, F1=65.5%                                                         
+    Impervious surfaces: F1=84.5%
+    Buildings: F1=91.6%
+    Low vegetation: F1=74.6%
+    Trees: F1=84.7%
+    Cars: F1=57.3%
+    Clutter: F1=0.1%
+  → Saved best model (F1=65.5%)
+Epoch 2/20 (385s) | LR=0.010000 | Train: loss=0.3467, acc=85.8% | Val: loss=0.4328, acc=84.0%, F1=67.4%                                                         
+  → Saved best model (F1=67.4%)
+Epoch 3/20 (385s) | LR=0.010000 | Train: loss=0.2991, acc=87.5% | Val: loss=0.3978, acc=85.1%, F1=68.5%                                                         
+  → Saved best model (F1=68.5%)
+Epoch 4/20 (385s) | LR=0.010000 | Train: loss=0.2787, acc=88.3% | Val: loss=0.4038, acc=84.6%, F1=68.0%                                                         
+Epoch 5/20 (385s) | LR=0.001000 | Train: loss=0.2737, acc=88.5% | Val: loss=0.4057, acc=85.0%, F1=68.4%                                                         
+    Impervious surfaces: F1=87.3%
+    Buildings: F1=92.9%
+    Low vegetation: F1=75.2%
+    Trees: F1=84.8%
+    Cars: F1=70.2%
+    Clutter: F1=0.0%
+Epoch 6/20 (385s) | LR=0.001000 | Train: loss=0.2209, acc=90.5% | Val: loss=0.4015, acc=85.6%, F1=69.4%                                                         
+  → Saved best model (F1=69.4%)
+Epoch 7/20 (385s) | LR=0.001000 | Train: loss=0.2033, acc=91.2% | Val: loss=0.3943, acc=85.8%, F1=69.5%                                                         
+  → Saved best model (F1=69.5%)
+Epoch 8/20 (385s) | LR=0.001000 | Train: loss=0.1935, acc=91.6% | Val: loss=0.4004, acc=85.8%, F1=69.7%                                                         
+  → Saved best model (F1=69.7%)
+Epoch 9/20 (385s) | LR=0.001000 | Train: loss=0.1867, acc=91.8% | Val: loss=0.4147, acc=85.8%, F1=69.8%                                                         
+  → Saved best model (F1=69.8%)
+Epoch 10/20 (385s) | LR=0.000100 | Train: loss=0.1800, acc=92.1% | Val: loss=0.4213, acc=85.4%, F1=69.2%                                                        
+    Impervious surfaces: F1=88.0%
+    Buildings: F1=93.4%
+    Low vegetation: F1=74.9%
+    Trees: F1=85.1%
+    Cars: F1=73.6%
+    Clutter: F1=0.0%
+Epoch 11/20 (385s) | LR=0.000100 | Train: loss=0.1738, acc=92.4% | Val: loss=0.4288, acc=85.7%, F1=69.7%                                                        
+Epoch 12/20 (385s) | LR=0.000100 | Train: loss=0.1724, acc=92.4% | Val: loss=0.4197, acc=85.7%, F1=69.6%                                                        
+Epoch 13/20 (385s) | LR=0.000100 | Train: loss=0.1711, acc=92.5% | Val: loss=0.4297, acc=85.7%, F1=69.7%                                                        
+Epoch 14/20 (385s) | LR=0.000100 | Train: loss=0.1713, acc=92.5% | Val: loss=0.4267, acc=85.6%, F1=69.6%                                                        
+Epoch 15/20 (385s) | LR=0.000010 | Train: loss=0.1702, acc=92.5% | Val: loss=0.4348, acc=85.6%, F1=69.6%                                                        
+    Impervious surfaces: F1=88.2%
+    Buildings: F1=93.3%
+    Low vegetation: F1=75.3%
+    Trees: F1=85.2%
+    Cars: F1=75.7%
+    Clutter: F1=0.0%
+Epoch 16/20 (385s) | LR=0.000010 | Train: loss=0.1694, acc=92.5% | Val: loss=0.4298, acc=85.7%, F1=69.7%                                                        
+Epoch 17/20 (385s) | LR=0.000010 | Train: loss=0.1698, acc=92.5% | Val: loss=0.4342, acc=85.5%, F1=69.5%                                                        
+Epoch 18/20 (385s) | LR=0.000010 | Train: loss=0.1689, acc=92.5% | Val: loss=0.4297, acc=85.7%, F1=69.7%                                                        
+Epoch 19/20 (385s) | LR=0.000010 | Train: loss=0.1694, acc=92.5% | Val: loss=0.4403, acc=85.5%, F1=69.5%                                                        
+Epoch 20/20 (385s) | LR=0.000010 | Train: loss=0.1689, acc=92.5% | Val: loss=0.4394, acc=85.6%, F1=69.6%                                                        
+    Impervious surfaces: F1=88.2%
+    Buildings: F1=93.3%
+    Low vegetation: F1=75.0%
+    Trees: F1=85.2%
+    Cars: F1=75.9%
+    Clutter: F1=0.0%
+
+============================================================
+Training complete!
+Best val F1: 69.8% at epoch 9
+Checkpoint: /home/suhas/25M0328_DL_A3/beyond-rgb/checkpoints/fusenet_best.pth
+Logs: /home/suhas/25M0328_DL_A3/beyond-rgb/logs/fusenet
+History: /home/suhas/25M0328_DL_A3/beyond-rgb/logs/fusenet/history.json
+============================================================
+
+(ultimate_dl) suhas@LAPTOP-963EI3V4:~/25M0328_DL_A3/beyond-rgb$ python evaluate.py --all
+Device: cuda
+
+============================================================
+Evaluating: segnet
+Checkpoint: /home/suhas/25M0328_DL_A3/beyond-rgb/checkpoints/segnet_best.pth
+============================================================
+Loaded checkpoint from epoch 20
+
+  Tile 11...
+    OA=91.0%, Avg F1=74.7%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/segnet_tile11.png
+
+  Tile 15...
+    OA=88.4%, Avg F1=73.8%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/segnet_tile15.png
+
+  Tile 28...
+    OA=85.9%, Avg F1=71.2%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/segnet_tile28.png
+
+  Tile 30...
+    OA=90.4%, Avg F1=74.2%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/segnet_tile30.png
+
+  ==================================================
+  AGGREGATE RESULTS (segnet)
+  ==================================================
+  Overall Accuracy:  88.9%
+  Average F1:        73.7%
+  Per-class F1:
+    Impervious surfaces      : 90.4%
+    Buildings                : 95.2%
+    Low vegetation           : 79.7%
+    Trees                    : 88.8%
+    Cars                     : 88.1%
+    Clutter                  : 0.0%
+
+  Results saved to /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/tables/segnet_results.json
+
+============================================================
+Evaluating: segnet_ms
+Checkpoint: /home/suhas/25M0328_DL_A3/beyond-rgb/checkpoints/segnet_ms_best.pth
+============================================================
+Loaded checkpoint from epoch 18
+
+  Tile 11...
+    OA=88.5%, Avg F1=67.2%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/segnet_ms_tile11.png
+
+  Tile 15...
+    OA=86.2%, Avg F1=66.9%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/segnet_ms_tile15.png
+
+  Tile 28...
+    OA=83.9%, Avg F1=66.5%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/segnet_ms_tile28.png
+
+  Tile 30...
+    OA=87.1%, Avg F1=68.2%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/segnet_ms_tile30.png
+
+  ==================================================
+  AGGREGATE RESULTS (segnet_ms)
+  ==================================================
+  Overall Accuracy:  86.4%
+  Average F1:        67.4%
+  Per-class F1:
+    Impervious surfaces      : 87.3%
+    Buildings                : 93.5%
+    Low vegetation           : 77.8%
+    Trees                    : 87.3%
+    Cars                     : 58.5%
+    Clutter                  : 0.0%
+
+  Results saved to /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/tables/segnet_ms_results.json
+
+============================================================
+Evaluating: fusenet
+Checkpoint: /home/suhas/25M0328_DL_A3/beyond-rgb/checkpoints/fusenet_best.pth
+============================================================
+Loaded checkpoint from epoch 9
+
+  Tile 11...
+    OA=91.0%, Avg F1=74.2%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/fusenet_tile11.png
+
+  Tile 15...
+    OA=88.9%, Avg F1=74.3%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/fusenet_tile15.png
+
+  Tile 28...
+    OA=86.3%, Avg F1=71.1%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/fusenet_tile28.png
+
+  Tile 30...
+    OA=91.6%, Avg F1=75.2%                                                                                                                                      
+    Saved prediction: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/predictions/fusenet_tile30.png
+
+  ==================================================
+  AGGREGATE RESULTS (fusenet)
+  ==================================================
+  Overall Accuracy:  89.5%
+  Average F1:        74.0%
+  Per-class F1:
+    Impervious surfaces      : 91.1%
+    Buildings                : 95.3%
+    Low vegetation           : 80.7%
+    Trees                    : 89.2%
+    Cars                     : 87.4%
+    Clutter                  : 0.0%
+
+  Results saved to /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/tables/fusenet_results.json
+
+======================================================================
+COMPARISON TABLE
+======================================================================
+Model                      OA   Avg F1 Impervio Building Low vege    Trees     Cars
+----------------------------------------------------------------------
+segnet                  88.9%    73.7%    90.4%    95.2%    79.7%    88.8%    88.1%
+segnet_ms               86.4%    67.4%    87.3%    93.5%    77.8%    87.3%    58.5%
+fusenet                 89.5%    74.0%    91.1%    95.3%    80.7%    89.2%    87.4%
+(ultimate_dl) suhas@LAPTOP-963EI3V4:~/25M0328_DL_A3/beyond-rgb$ python visualize.py --all
+Generating training curves...
+  Saved: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/figures/training_curves.png
+Generating confusion matrices...
+  Saved: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/figures/confusion_matrices.png
+Generating qualitative comparison...
+  Saved: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/figures/qualitative_comparison.png
+Generating per-class F1 comparison...
+  Saved: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/figures/per_class_f1_comparison.png
+Generating results tables...
+  Saved: /home/suhas/25M0328_DL_A3/beyond-rgb/outputs/tables/overall_results.csv
+(ultimate_dl) suhas@LAPTOP-963EI3V4:~/25M0328_DL_A3/beyond-rgb$ 

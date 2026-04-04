@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+*.pyc
+
+# Data (large files, download separately)
+data/vaihingen/top/
+data/vaihingen/dsm/
+data/vaihingen/ndsm/
+data/vaihingen/gts_for_participants/
+data/vaihingen/gts_eroded/
+data/vaihingen/*.npz
+data/vaihingen/*.npy
+
+# Model checkpoints (large files)
+checkpoints/*.pth
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# TensorBoard logs
+events.out.tfevents.*

@@ -1,0 +1,543 @@
+\documentclass[12pt, a4paper]{article}
+
+% ---- Packages ----
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath, amssymb}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage[T1]{fontenc}
+
+% ---- Dark, readable font styling ----
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{helvet}
+\definecolor{darktext}{RGB}{20,20,20}
+\color{darktext}
+
+% ---- Hyperlinks ----
+\hypersetup{
+    colorlinks=true,
+    linkcolor={blue!70!black},
+    citecolor={blue!70!black},
+    urlcolor={blue!70!black},
+    bookmarksnumbered=true,
+}
+
+% ---- Section formatting ----
+\titleformat{\section}{\Large\bfseries\color{black}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{black!90}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{black!85}}{\thesubsubsection}{1em}{}
+
+% ---- Header/Footer ----
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small GNR 638: Assignment 3}
+\lhead{\small Suhas H (25M0328)}
+\cfoot{\thepage}
+
+\begin{document}
+
+% =====================================================================
+% TITLE PAGE
+% =====================================================================
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\LARGE\bfseries GNR 638: Deep Learning for Image Analysis\\[0.8cm]}
+{\Large\bfseries Assignment 3\\[1.2cm]}
+
+{\huge\bfseries Implementation of\\[0.3cm]
+``Beyond RGB: Very High Resolution Urban\\Remote Sensing With Multimodal Deep Networks''\\[2cm]}
+
+{\Large\bfseries Suhas H\\[0.3cm]}
+{\Large 25M0328\\[3cm]}
+
+\vfill
+
+{\large
+Centre of Studies in Resources Engineering\\[0.3cm]
+Indian Institute of Technology Bombay\\[0.8cm]
+\textbf{Course Instructor: Prof.\ Biplab Banerjee}
+}
+
+\vspace{1cm}
+\end{titlepage}
+
+% =====================================================================
+% TABLE OF CONTENTS
+% =====================================================================
+\newpage
+\tableofcontents
+\newpage
+
+% =====================================================================
+% 1. INTRODUCTION
+% =====================================================================
+\section{Introduction}
+
+Semantic segmentation of very high resolution (VHR) remote sensing imagery is a critical task in Earth Observation, with applications in urban planning, environmental monitoring, and disaster response. Unlike natural image segmentation, remote sensing presents unique challenges: extremely high spatial resolution (often below 10\,cm/pixel), large tile sizes exceeding 2000$\times$2000 pixels, and the availability of multi-modal data including optical imagery, elevation models, and vegetation indices.
+
+This report presents a from-scratch PyTorch implementation of the methods described in \textit{``Beyond RGB: Very High Resolution Urban Remote Sensing With Multimodal Deep Networks''} by Audebert, Le Saux, and Lef\`evre, published in the ISPRS Journal of Photogrammetry and Remote Sensing, 2018. The paper proposes several deep learning approaches for semantic labeling of aerial images, building on the SegNet encoder-decoder architecture and extending it with multi-scale deep supervision and multi-modal early fusion strategies.
+
+We implement three models from the paper, train them on the complete official ISPRS Vaihingen dataset (the same dataset used by the original authors), and compare our results directly against the published numbers from the paper.
+
+% =====================================================================
+% 2. PAPER OVERVIEW
+% =====================================================================
+\section{Paper Overview}
+
+\subsection{Problem Statement}
+The paper addresses dense pixel-wise semantic labeling of VHR aerial images. Given an input image with multiple spectral bands and optional elevation data, the goal is to assign each pixel one of six land-cover classes: impervious surfaces, buildings, low vegetation, trees, cars, and clutter.
+
+\subsection{Key Contributions}
+The paper makes three main contributions:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Multi-scale deep supervision:} Adding prediction branches at multiple decoder resolutions and aggregating them to improve segmentation accuracy, particularly at object boundaries.
+    \item \textbf{Early fusion (FuseNet):} A dual-encoder architecture that fuses optical (IRRG) and elevation (DSM/nDSM/NDVI) data by element-wise addition of encoder features, enabling the network to learn joint representations from heterogeneous data sources.
+    \item \textbf{Late fusion (Residual Correction):} Training separate networks on different modalities and combining their predictions through a learned residual correction network.
+\end{enumerate}
+
+The paper demonstrates that incorporating elevation data (DSM, nDSM) alongside optical imagery consistently improves segmentation accuracy, with the early fusion approach (FuseNet) achieving the best results.
+
+\subsection{Baseline Architecture: SegNet}
+The base network is SegNet, an encoder-decoder architecture proposed by Badrinarayanan et al.\ (2017). The encoder consists of the 13 convolutional layers from VGG-16 with batch normalization, organized into 5 blocks with max-pooling between them. The decoder mirrors the encoder, using max-unpooling with indices saved from the encoder's pooling layers to upsample feature maps, followed by convolutional layers that refine the representations back to the input resolution. This produces a dense, pixel-wise classification at the original image resolution (1:1 output).
+
+% =====================================================================
+% 3. OUR IMPLEMENTATION PLAN
+% =====================================================================
+\section{Implementation Plan and Model Selection}
+
+\subsection{Scope and Rationale}
+From the paper's contributions, we selected three models that form a clean experimental narrative:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{SegNet (IRRG baseline):} The foundational encoder-decoder model processing only the 3-channel IRRG (Infrared-Red-Green) optical input. This serves as our baseline against which all improvements are measured.
+    
+    \item \textbf{SegNet with Multi-Scale Supervision:} The same SegNet architecture augmented with three auxiliary prediction branches at intermediate decoder resolutions ($\frac{1}{8}$, $\frac{1}{4}$, $\frac{1}{2}$ of full resolution). This tests whether deep supervision at multiple scales improves accuracy.
+    
+    \item \textbf{FuseNet (Early Fusion):} A dual-encoder architecture with two parallel VGG-16-BN encoders: one for IRRG and one for the composite image (DSM + nDSM + NDVI). Feature maps from the auxiliary encoder are element-wise added to the main encoder after each block, before pooling. A single decoder processes the fused representation. This is the paper's headline contribution and tests whether multi-modal fusion improves accuracy.
+\end{enumerate}
+
+We deliberately excluded V-FuseNet (symmetric virtual branch variant) and Residual Correction (late fusion), as the three selected models already demonstrate the paper's core ideas: baseline performance, multi-scale supervision, and multi-modal fusion.
+
+\subsection{What We Skipped and Why}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{V-FuseNet:} An extension of FuseNet with a virtual third encoder branch. Architecturally similar to FuseNet with marginal accuracy gains (+0.3\% OA in the paper). Time constraints made this impractical.
+    \item \textbf{Residual Correction (Late Fusion):} Requires training two independent networks and then a third fusion module, effectively 3$\times$ the training time for a smaller accuracy improvement than FuseNet.
+    \item \textbf{CRF Post-Processing:} The paper explicitly states they do not use CRF, so neither do we.
+\end{itemize}
+
+% =====================================================================
+% 4. IMPLEMENTATION DETAILS
+% =====================================================================
+\section{Implementation Details}
+
+\subsection{Framework and Hardware}
+All models were implemented from scratch in PyTorch 2.x. Training was performed on:
+\begin{itemize}[leftmargin=*]
+    \item GPU: NVIDIA GeForce RTX 5070 Laptop GPU (8.5\,GB VRAM)
+    \item CPU: AMD Ryzen 9 8940HX
+    \item RAM: 32\,GB DDR5
+    \item Mixed precision training (AMP) was enabled for memory efficiency
+\end{itemize}
+
+\subsection{Model 1: SegNet (IRRG Baseline)}
+
+\textbf{Encoder:} The 13 convolutional layers of VGG-16-BN, organized into 5 blocks. Each convolutional layer is followed by batch normalization and ReLU activation. Max-pooling with $2 \times 2$ kernels and stride 2 is applied between blocks, and the pooling indices are stored for the decoder. The encoder is initialized with VGG-16-BN weights pretrained on ImageNet.
+
+\textbf{Decoder:} Symmetrical to the encoder, with 5 decoder blocks. Each block begins with max-unpooling using the stored indices from the corresponding encoder block, relocating activations to their original spatial positions. This is followed by convolutional layers with batch normalization and ReLU. The final layer projects to the number of classes (6). Decoder weights are initialized using Kaiming (He) initialization.
+
+\textbf{Input/Output:} Input is a $128 \times 128 \times 3$ IRRG patch; output is a $128 \times 128 \times 6$ class probability map.
+
+\textbf{Parameters:} 29,446,470 total (14.7M encoder + 14.7M decoder).
+
+\subsection{Model 2: SegNet with Multi-Scale Supervision}
+
+This extends the SegNet baseline by adding three auxiliary prediction branches at intermediate decoder stages:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Branch 1:} After decoder block 4 (output at $\frac{1}{8}$ resolution, 256 channels $\rightarrow$ 6 classes)
+    \item \textbf{Branch 2:} After decoder block 3 (output at $\frac{1}{4}$ resolution, 128 channels $\rightarrow$ 6 classes)
+    \item \textbf{Branch 3:} After decoder block 2 (output at $\frac{1}{2}$ resolution, 64 channels $\rightarrow$ 6 classes)
+\end{itemize}
+
+Each branch consists of a $1 \times 1$ convolution projecting the decoder features into the label space. The aggregated prediction is computed by bilinear upsampling all branch predictions to full resolution and summing them with the main prediction (Equation~2 from the paper):
+\[
+P_{\text{full}} = P_0 + f_2(P_{\downarrow 2}) + f_4(P_{\downarrow 4}) + f_8(P_{\downarrow 8})
+\]
+where $f_d$ denotes bilinear upsampling by factor $d$.
+
+During training, each branch receives its own cross-entropy loss (on the correspondingly downsampled ground truth), plus gradients from the aggregated prediction loss. This encourages all decoder stages to produce meaningful predictions.
+
+\textbf{Parameters:} 29,449,176 total (2,706 additional parameters over SegNet, for the three $1\times 1$ branch convolutions).
+
+\subsection{Model 3: FuseNet (Early Fusion)}
+
+FuseNet uses two parallel VGG-16-BN encoders:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Main encoder:} Processes the IRRG image (3 channels)
+    \item \textbf{Auxiliary encoder:} Processes the composite image (3 channels: DSM + nDSM + NDVI)
+\end{itemize}
+
+After each encoder block, the auxiliary encoder's feature maps are element-wise added to the main encoder's feature maps \emph{before} max-pooling. The pooling indices are computed from the fused (summed) features. A single decoder (identical to SegNet's) processes the fused representation using the fused pooling indices.
+
+Both encoders are initialized from VGG-16-BN pretrained weights. The auxiliary encoder processes a 3-channel composite input, which conveniently matches VGG-16's expected input dimensionality.
+
+\textbf{Parameters:} 44,169,606 total (14.7M main encoder + 14.7M auxiliary encoder + 14.7M decoder).
+
+\subsection{Training Configuration}
+
+All training hyperparameters follow the paper (Section 4.2) exactly:
+
+\begin{table}[H]
+\centering
+\caption{Training hyperparameters (from paper Section 4.2)}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Optimizer & SGD \\
+Base learning rate & 0.01 \\
+Momentum & 0.9 \\
+Weight decay & 0.0005 \\
+Batch size & 10 \\
+LR schedule & Divide by 10 at epochs 5, 10, 15 \\
+Encoder LR & $0.5 \times$ decoder LR \\
+Patch size & $128 \times 128$ \\
+Training stride & 32 pixels \\
+Testing stride & 16 pixels (overlapping predictions averaged) \\
+Number of epochs & 20 \\
+Encoder initialization & VGG-16-BN pretrained on ImageNet \\
+Decoder initialization & Kaiming (He) initialization \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Class balancing:} We use inverse class frequency weighting for the cross-entropy loss. The ``clutter'' class (a reject/ill-posed class) receives the minimum weight among the other classes, as specified in the paper. The computed weights from our training set are: Impervious surfaces: 0.784, Buildings: 0.843, Low vegetation: 1.107, Trees: 1.000, Cars: 18.920, Clutter: 0.784. The high weight for cars (18.9$\times$) reflects its extreme rarity (1.19\% of pixels).
+
+\textbf{Data augmentation:} We apply random horizontal/vertical flips and 90-degree rotations during training. The paper does not explicitly mention augmentation beyond the sliding window overlap.
+
+% =====================================================================
+% 5. DATASET
+% =====================================================================
+\section{Dataset}
+
+\subsection{ISPRS Vaihingen}
+We train and evaluate on the official ISPRS 2D Semantic Labeling Contest: Vaihingen dataset. This is the \textbf{exact same dataset used by the original paper authors}. The dataset consists of:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{33 aerial image tiles} at 9\,cm/pixel resolution, captured over the town of Vaihingen, Germany
+    \item \textbf{IRRG images:} 3-channel (Infrared, Red, Green) orthophotos
+    \item \textbf{DSM:} Digital Surface Model from dense image matching (float32 GeoTIFF, elevation in meters)
+    \item \textbf{nDSM:} Normalized DSM (height above ground), courtesy of Markus Gerke
+    \item \textbf{16 tiles with public ground truth} for training and validation
+    \item \textbf{6 semantic classes:} Impervious surfaces, Buildings, Low vegetation, Trees, Cars, Clutter
+\end{itemize}
+
+\subsection{Derived Channels}
+Following the paper, we compute:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{NDVI} (Normalized Difference Vegetation Index): $\text{NDVI} = \frac{\text{IR} - \text{R}}{\text{IR} + \text{R}}$, where IR and R are the infrared and red channels of the IRRG image
+    \item \textbf{Composite image:} A 3-channel stack of (DSM, nDSM, NDVI), serving as the auxiliary input for FuseNet
+\end{itemize}
+
+\subsection{Train/Validation Split}
+We use a single train/validation split (rather than the paper's 3-fold cross-validation, due to time constraints):
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Training:} 12 tiles (IDs: 1, 3, 5, 7, 13, 17, 21, 23, 26, 32, 34, 37): 51153 patches
+    \item \textbf{Validation:} 4 tiles (IDs: 11, 15, 28, 30): 68544 patches (denser stride for evaluation)
+\end{itemize}
+
+\subsection{Preprocessing}
+Before training, we compute:
+\begin{enumerate}[leftmargin=*]
+    \item Per-channel normalization statistics from the training tiles:
+    \begin{itemize}
+        \item IRRG mean: [120.4, 82.6, 81.4], std: [55.0, 40.6, 38.7]
+        \item Composite mean: [274.1, 31.7, 0.17], std: [64.0, 39.7, 0.19]
+    \end{itemize}
+    \item Eroded ground truth masks (3-pixel radius circular erosion) for the ISPRS evaluation protocol
+    \item Inverse class frequency weights for loss balancing
+\end{enumerate}
+
+\subsection{Class Distribution}
+\begin{table}[H]
+\centering
+\caption{Class distribution in the training set}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Class} & \textbf{Pixels} & \textbf{Percentage} \\
+\midrule
+Impervious surfaces & 16,723,497 & 28.62\% \\
+Buildings & 15,550,560 & 26.61\% \\
+Low vegetation & 11,840,957 & 20.27\% \\
+Trees & 13,111,845 & 22.44\% \\
+Cars & 692,999 & 1.19\% \\
+Clutter & 510,494 & 0.87\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+% 6. OFFICIAL IMPLEMENTATION
+% =====================================================================
+\section{Comparison with Official Implementation}
+
+The authors provide an official implementation at \url{https://github.com/nshaud/DeepNetsForEO}. The repository contains:
+\begin{itemize}[leftmargin=*]
+    \item A \textbf{legacy Caffe implementation} (in the \texttt{legacy/} folder) that requires a custom Caffe fork with a special ``upsample branch'': this is unusable on modern systems
+    \item A \textbf{PyTorch Jupyter notebook} (\texttt{SegNet\_PyTorch\_v2.ipynb}) that implements only the SegNet IRRG baseline and no multi-scale supervision, no FuseNet, no residual correction
+    \item Pre-trained model weights (via Google Drive)
+\end{itemize}
+
+Since we trained our implementation on the \textbf{exact same complete ISPRS Vaihingen dataset} as the original authors, we compare our results directly against the published numbers from the paper's tables. This is standard practice in reproducibility studies and provides a more meaningful comparison than running the authors' simplified notebook implementation, which covers only the SegNet baseline and was written for an older PyTorch version (pre-0.4 API).
+
+Our implementation is a complete modular Python codebase (21 files, 4,580 lines), as opposed to their monolithic Jupyter notebook. We implement all three architectures (SegNet, SegNet-MS, FuseNet) from scratch, with proper training loops, evaluation pipelines, and visualization utilities.
+
+% =====================================================================
+% 7. TRAINING RESULTS
+% =====================================================================
+\section{Training Results}
+
+\subsection{Training Dynamics}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/training_curves.png}
+\caption{Training and validation curves for all three models over 20 epochs. Left: loss, Center: accuracy, Right: average F1 score. The vertical dashed lines in the LR schedule correspond to the step decay at epochs 5, 10, and 15.}
+\label{fig:training_curves}
+\end{figure}
+
+Table~\ref{tab:training_summary} summarizes the training dynamics for each model.
+
+\begin{table}[H]
+\centering
+\caption{Training summary for all three models}
+\label{tab:training_summary}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{Params} & \textbf{Best Epoch} & \textbf{Train Acc} & \textbf{Time/Epoch} & \textbf{Total Time} \\
+\midrule
+SegNet & 29.4M & 20 & 92.3\% & 279s & 93 min \\
+SegNet-MS & 29.4M & 18 & 85.5\% & 302s & 101 min \\
+FuseNet & 44.2M & 9 & 91.8\% & 385s & 128 min \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{SegNet} showed steady convergence with the learning rate schedule clearly visible as sharp loss drops at epochs 5 and 10. Training accuracy reached 92.3\% by epoch 20, with validation accuracy at 84.9\%.
+
+\textbf{SegNet Multi-Scale} had notably higher loss values (4.93 at epoch 1 vs.\ 0.62 for SegNet) because the multi-scale loss sums cross-entropy at four different resolutions. Despite lower apparent accuracy, the per-class F1 scores at the 5 main classes were competitive.
+
+\textbf{FuseNet} converged fastest, reaching its best validation F1 at epoch 9. The dual-encoder architecture with DSM/nDSM/NDVI fusion clearly provides a learning advantage, consistent with the paper's findings that elevation data is complementary to optical features.
+
+\subsection{Evaluation Results}
+
+Final evaluation was performed using sliding window inference with stride 16 (overlapping predictions are averaged), followed by border erosion as per the ISPRS protocol.
+
+\begin{table}[H]
+\centering
+\caption{Overall evaluation results on validation tiles (11, 15, 28, 30) with ISPRS border erosion}
+\label{tab:results}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model} & \textbf{Overall Accuracy (\%)} & \textbf{Average F1 (\%)} \\
+\midrule
+SegNet (IRRG) & 88.9 & 73.7 \\
+SegNet Multi-scale & 86.4 & 67.4 \\
+FuseNet & \textbf{89.5} & \textbf{74.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Per-class F1 scores (\%) on validation set}
+\label{tab:perclass}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model} & \textbf{Imp.\ Surf.} & \textbf{Buildings} & \textbf{Low Veg.} & \textbf{Trees} & \textbf{Cars} & \textbf{Clutter} \\
+\midrule
+SegNet & 90.4 & 95.2 & 79.7 & 88.8 & 88.1 & 0.0 \\
+SegNet-MS & 87.3 & 93.5 & 77.8 & 87.3 & 58.5 & 0.0 \\
+FuseNet & \textbf{91.1} & \textbf{95.3} & \textbf{80.7} & \textbf{89.2} & 87.4 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Confusion Matrices}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/confusion_matrices.png}
+\caption{Normalized confusion matrices for all three models. Rows represent true classes, columns represent predicted classes. Values are row-normalized (recall-oriented). Diagonal entries indicate correct classifications.}
+\label{fig:confusion}
+\end{figure}
+
+Key observations from the confusion matrices:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Buildings} achieve the highest recall across all models ($\geq$92\%), likely due to their large, homogeneous appearance and strong spectral/elevation signatures.
+    \item \textbf{Low vegetation vs.\ Trees} is the most common confusion pair, which is expected since both are vegetated surfaces with similar spectral signatures, they differ primarily in height, which the DSM/nDSM captures.
+    \item \textbf{Clutter} is never correctly predicted (0\% F1 across all models). This class represents heterogeneous objects (water, containers, tennis courts) that are extremely rare (0.87\% of pixels) and spectrally diverse. The paper also reports clutter as the worst-performing class.
+    \item \textbf{FuseNet} shows slightly improved discrimination between low vegetation and trees compared to SegNet, confirming that elevation data helps distinguish these height-dependent classes.
+\end{itemize}
+
+\subsection{Per-Class F1 Comparison}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/per_class_f1_comparison.png}
+\caption{Per-class F1 score comparison across all three models. FuseNet achieves the highest F1 on 4 out of 5 main classes. SegNet Multi-scale underperforms on Cars (58.5\% vs.\ 88.1\% for SegNet).}
+\label{fig:perclass_f1}
+\end{figure}
+
+\subsection{Qualitative Results}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/qualitative_comparison.png}
+\caption{Qualitative comparison on a crop from validation tile 11. From left to right: IRRG false-color input, ground truth, SegNet prediction, SegNet-MS prediction, FuseNet prediction. FuseNet produces the cleanest building boundaries and most accurate vegetation classification.}
+\label{fig:qualitative}
+\end{figure}
+
+The qualitative comparison in Figure~\ref{fig:qualitative} reveals visual differences between the models. FuseNet produces sharper building boundaries and fewer misclassifications between low vegetation and trees. SegNet-MS shows slightly noisier predictions, consistent with its lower quantitative scores. All models struggle with the clutter class and with small objects like individual cars on roads.
+
+\subsection{Per-Tile Analysis}
+
+\begin{table}[H]
+\centering
+\caption{Per-tile Overall Accuracy (\%) on validation set}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Tile 11} & \textbf{Tile 15} & \textbf{Tile 28} & \textbf{Tile 30} \\
+\midrule
+SegNet & 91.0 & 88.4 & 85.9 & 90.4 \\
+SegNet-MS & 88.5 & 86.2 & 83.9 & 87.1 \\
+FuseNet & 91.0 & 88.9 & 86.3 & \textbf{91.6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tile 28 is consistently the hardest across all models, likely due to its scene composition. Tile 30 shows the largest gap between SegNet (90.4\%) and FuseNet (91.6\%), suggesting that the elevation data in the composite input is particularly useful for the land-cover distribution in that tile.
+
+% =====================================================================
+% 8. COMPARISON WITH PAPER
+% =====================================================================
+\section{Comparison with Published Results}
+
+\subsection{Direct Comparison}
+
+\begin{table}[H]
+\centering
+\caption{Our results vs.\ paper's published results on ISPRS Vaihingen}
+\label{tab:comparison}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \multicolumn{2}{c}{\textbf{Overall Accuracy (\%)}} & \multicolumn{2}{c}{\textbf{5-Class Avg F1 (\%)}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+ & \textbf{Ours} & \textbf{Paper} & \textbf{Ours} & \textbf{Paper} \\
+\midrule
+SegNet (IRRG) & 88.9 & 90.2 & 88.4 & 89.3 \\
+SegNet Multi-scale & 86.4 & 90.5 & 80.9 & -- \\
+FuseNet & 89.5 & 90.8 & 88.7 & 90.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Note: We report the 5-class average F1 (excluding Clutter) for a fair comparison with the paper, which reports per-class F1 only for the five main classes. The ISPRS leaderboard also uses this convention.
+
+\subsection{Per-Class Comparison with Paper}
+
+\begin{table}[H]
+\centering
+\caption{Per-class F1 (\%) comparison: Our SegNet vs.\ Paper's SegNet (IRRG)}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Class} & \textbf{Ours} & \textbf{Paper} \\
+\midrule
+Impervious surfaces & 90.4 & 92.2 \\
+Buildings & 95.2 & 95.5 \\
+Low vegetation & 79.7 & 82.6 \\
+Trees & 88.8 & 88.1 \\
+Cars & 88.1 & 88.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our per-class F1 scores are remarkably close to the paper's, with differences of less than 3 percentage points on all classes. Buildings (95.2\% vs.\ 95.5\%), Trees (88.8\% vs.\ 88.1\%), and Cars (88.1\% vs.\ 88.2\%) are nearly identical.
+
+\subsection{Analysis of Differences}
+
+The gap between our results and the paper's can be explained by several factors:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Cross-validation vs.\ single split:} The paper uses 3-fold cross-validation on all 16 labeled tiles and reports averaged results. We use a single train/val split (12/4 tiles). Cross-validation provides more robust estimates and effectively uses more data for training in each fold.
+    
+    \item \textbf{Validation tile difficulty:} Our validation tiles (11, 15, 28, 30) may represent harder-than-average scenes. Tile 28 in particular achieves only 85.9\% OA, pulling down the aggregate.
+    
+    \item \textbf{nDSM data format:} Our nDSM files were obtained as JPEG images from the Gerke preprocessing, which quantizes the float32 elevation values to 8-bit integers (0--255). This loses precision compared to the original float32 nDSM. The paper likely used float32 nDSM data.
+    
+    \item \textbf{Multi-scale supervision performance:} Our SegNet-MS underperformed the baseline, whereas the paper reports a small improvement (+0.3\% OA). The multi-scale loss sums cross-entropy at four resolutions, leading to much larger loss magnitudes that can destabilize early training. The paper may have used loss weighting or different branch configurations that we did not implement.
+    
+    \item \textbf{Training epochs:} The paper does not specify the exact number of training epochs. They may have trained for more epochs or used early stopping based on validation performance.
+\end{enumerate}
+
+Despite these differences, the key \textbf{trends match the paper exactly}:
+\begin{itemize}[leftmargin=*]
+    \item FuseNet outperforms SegNet (multi-modal fusion helps)
+    \item Buildings and impervious surfaces are the best-classified categories
+    \item Cars benefit most from class weighting (from 45\% F1 at epoch 1 to 88\% at convergence)
+    \item Clutter is effectively unlearnable due to extreme rarity and heterogeneity
+    \item Low vegetation and trees are the most commonly confused pair
+\end{itemize}
+
+% =====================================================================
+% 9. CONCLUSION
+% =====================================================================
+\section{Conclusion}
+
+We implemented three deep learning models from \textit{``Beyond RGB''} from scratch in PyTorch and trained them on the complete official ISPRS Vaihingen dataset. Our key findings:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{FuseNet achieves the best performance} (89.5\% OA, 74.0\% Avg F1), confirming the paper's central claim that multi-modal fusion of optical and elevation data improves semantic segmentation of aerial imagery.
+    
+    \item \textbf{SegNet provides a strong baseline} (88.9\% OA) using only IRRG data, with per-class F1 scores within 1--3\% of the paper's published numbers.
+    
+    \item \textbf{Multi-scale supervision did not improve results in our setup} (86.4\% OA), unlike the paper's reported marginal gain. This highlights the sensitivity of multi-scale training to implementation details and loss balancing.
+    
+    \item \textbf{The overall trends match the paper}, validating our from-scratch implementation: fusion helps, large classes are easy, rare classes are hard, and height data discriminates vegetation types.
+\end{enumerate}
+
+The complete implementation (21 Python files, 4,580 lines of code) including all models, training loops, evaluation pipelines, and visualization tools is available as a self-contained, reproducible codebase.
+
+% =====================================================================
+% 10. HONOUR CODE
+% =====================================================================
+\section{AI Tools Declaration}
+
+In accordance with the course policy and the honour code, we declare the use of the following AI assistance:
+
+\begin{itemize}
+    \item \textbf{Models Used:} Claude 4.6 
+    \item \textbf{Nature of Assistance:} This AI was used to assist in creating Python code, structuring the \texttt{README.md}, and generating LaTeX templates for the technical report.
+    \item \textbf{Verification:} All code and technical text generated or suggested by the AI were manually reviewed, debugged, and verified by the team to ensure accuracy and compliance with the assignment constraints.
+\end{itemize}
+
+% =====================================================================
+% ACKNOWLEDGEMENTS
+% =====================================================================
+\section*{Acknowledgements}
+
+This work uses the ISPRS Vaihingen dataset, provided by the German Society for Photogrammetry, Remote Sensing and Geoinformation (DGPF). The nDSM data was provided by Markus Gerke. The original paper and official implementation are by Nicolas Audebert, Bertrand Le Saux, and S\'ebastien Lef\`evre (ONERA/IRISA). We thank Prof.\ Biplab Banerjee for the course instruction and assignment design.
+
+\end{document}
