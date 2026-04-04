@@ -124,7 +124,7 @@ The ISPRS Vaihingen dataset requires registration, so it cannot be downloaded di
 ### Step 1: IRRG Tiles, DSM, and Ground Truth
 1. Navigate to the [Kaggle ISPRS Dataset page](https://www.kaggle.com/datasets/bkfateam/potsdamvaihingen?resource=download#).
 2. Click on `Download` and select `Download dataset as zip (15 GB)`.
-3. Extract the zip file and navigate to the directory `ISPRS_semantic_labeling_Vaihingen`. Inside `ISPRS_semantic_labeling_Vaihingen` you will find three folder viz. `top`, `gts_for_participants` and `dsm`.
+3. Extract the zip file and navigate to the directory `ISPRS_semantic_labeling_Vaihingen`. Inside `ISPRS_semantic_labeling_Vaihingen` you will find three folders viz., `top`, `gts_for_participants` and `dsm`.
 4. Extract the files into your project so they match this structure:
    * Copy the contents of `top` folder to `data/vaihingen/top/` in the project directory.
    * Copy the contents of `gts_for_participants` folder to `data/vaihingen/gts_for_participants/` in the project directory.
@@ -144,7 +144,6 @@ The nDSM data is provided courtesy of Markus Gerke.
 # 1. Setup
 
 # This project uses Conda for package management. To replicate the exact environment on your machine, run the following command from the root of the repository:
-
 conda env create -f ultimate_dl.yml
 
 # 2. Preprocess
